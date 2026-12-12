@@ -15,10 +15,10 @@ return new class extends Migration
             $table->id();
             $table->string('nombre_software', 120);
             $table->string('codigo_licencia', 40)->unique();
-            $table->string('referencia_compra', 100)->nullable();
+            $table->string('referencia_compra', 120)->nullable();
             $table->string('fabricante', 100)->nullable();
-            $table->string('tipo_licencia', 100)->nullable();
-            $table->string('estado', 100)->nullable();
+            $table->string('tipo_licencia', 30)->nullable();
+            $table->string('estado', 30)->nullable();
             $table->date('fecha_vencimiento')->nullable();
             $table->timestamps();
         });
