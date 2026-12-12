@@ -7,6 +7,15 @@ use Illuminate\Database\Eloquent\Model;
 
 class Licencia extends Model
 {
-    /** @use HasFactory<\Database\Factories\LicenciaFactory> */
     use HasFactory;
+
+    protected $fillable = [
+        'nombre_software',
+        'codigo_licencia',
+        'referencia_compra',
+        'fabricante',
+        'tipo_licencia',
+        'estado',
+        'fecha_vencimiento',
+    ];
 }
