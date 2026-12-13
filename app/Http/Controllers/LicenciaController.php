@@ -2,64 +2,66 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreUpdateLicenciaRequest;
 use App\Models\Licencia;
 use Illuminate\Http\Request;
 
 class LicenciaController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function index(Request $request)
     {
-        //
+        $busqueda = $request->input('q');
+
+        $licencias = Licencia::query()
+            ->when($busqueda, function ($query, $busqueda) {
+                $query->where(function ($q) use ($busqueda) {
+                    $q->where('nombre_software', 'like', "%{$busqueda}%")
+                      ->orWhere('codigo_licencia', 'like', "%{$busqueda}%");
+                });
+            })
+            ->orderBy('id', 'desc')
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('licencias.index', compact('licencias', 'busqueda'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
-        //
+        return view('licencias.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function store(StoreUpdateLicenciaRequest $request)
     {
-        //
+        Licencia::create($request->validated());
+
+        return redirect()->route('licencias.index')
+            ->with('success', 'Licencia creada correctamente.');
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show(Licencia $licencia)
     {
-        //
+        return view('licencias.show', compact('licencia'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(Licencia $licencia)
     {
-        //
+        return view('licencias.edit', compact('licencia'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, Licencia $licencia)
+    public function update(StoreUpdateLicenciaRequest $request, Licencia $licencia)
     {
-        //
+        $licencia->update($request->validated());
+
+        return redirect()->route('licencias.index')
+            ->with('success', 'Licencia actualizada correctamente.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(Licencia $licencia)
     {
-        //
+        $licencia->delete();
+
+        return redirect()->route('licencias.index')
+            ->with('success', 'Licencia eliminada correctamente.');
     }
 }
